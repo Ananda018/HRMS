@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="korahr-grad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4154f1" />
+      <stop offset="100%" stop-color="#6d7cff" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#korahr-grad)" />
+  <path d="M20 17v30" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M43 18L26 32l17 14" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="45" cy="18" r="3.5" fill="#a5f3fc" />
+</svg>
