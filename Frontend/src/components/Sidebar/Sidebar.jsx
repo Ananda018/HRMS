@@ -1,93 +1,205 @@
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { useMemo, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
-  LayoutDashboard,
+  Menu,
+  Search,
+  X,
+  Home,
   Users,
-  ShieldCheck,
   CheckSquare,
-  CalendarOff,
+  CalendarCheck,
   UserCircle,
-  LogOut,
+  ChevronDown,
+  ArrowRight,
 } from 'lucide-react';
-import { Logo } from '../Logo/Logo';
-import { NAV_ITEMS } from '../../data/navigation';
-import { logout } from '../../features/auth/authSlice';
+import { NAV_GROUPS } from '../../data/navigation';
 
 const ICONS = {
-  LayoutDashboard,
+  Home,
   Users,
-  ShieldCheck,
   CheckSquare,
-  CalendarOff,
+  CalendarCheck,
   UserCircle,
 };
 
-export function Sidebar() {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+export function Sidebar({ pinned, onTogglePin, mobileOpen, onCloseMobile }) {
+  const location = useLocation();
   const { user } = useSelector((state) => state.auth);
+  const [search, setSearch] = useState('');
 
-  const handleLogout = () => {
-    dispatch(logout());
-    navigate('/login');
+  const canAccess = (perm) => {
+    if (!perm) return true;
+    if (user?.roleName === 'SUPER ADMIN') return true;
+    const [mod, act] = perm;
+    return Boolean(user?.permissions?.[mod]?.includes(act));
+  };
+
+  const visibleGroups = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return NAV_GROUPS.map((group) => {
+      if (!group.children) {
+        if (!canAccess(group.permission)) return null;
+        if (q && !group.label.toLowerCase().includes(q)) return null;
+        return group;
+      }
+
+      const allowedChildren = group.children.filter((child) => canAccess(child.permission));
+      if (allowedChildren.length === 0) return null;
+
+      if (!q) {
+        return { ...group, children: allowedChildren };
+      }
+
+      const groupMatches = group.label.toLowerCase().includes(q);
+      const matchingChildren = groupMatches
+        ? allowedChildren
+        : allowedChildren.filter((child) => child.label.toLowerCase().includes(q));
+
+      if (matchingChildren.length === 0) return null;
+      return { ...group, children: matchingChildren };
+    }).filter(Boolean);
+  }, [search, user]);
+
+  const isPathActive = (targetPath) => {
+    const [base, query] = targetPath.split('?');
+    if (query) {
+      return location.pathname === base && location.search === `?${query}`;
+    }
+    return location.pathname === base && !location.search;
+  };
+
+  const isGroupActive = (group) => {
+    if (group.path) return location.pathname === group.path;
+    return group.children?.some((child) => location.pathname === child.path.split('?')[0]);
+  };
+
+  const [openMenus, setOpenMenus] = useState(() => {
+    const initial = {};
+    NAV_GROUPS.forEach((g) => {
+      if (g.children && isGroupActive(g)) {
+        initial[g.id] = true;
+      }
+    });
+    if (Object.keys(initial).length === 0) {
+      initial['users-permissions'] = true;
+    }
+    return initial;
+  });
+
+  const toggleGroup = (id) => {
+    setOpenMenus((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   return (
-    <aside className="sidebar">
-      <div style={{ padding: '4px 8px' }}>
-        <Logo size={34} />
-      </div>
+    <aside
+      className={`et-sidebar${pinned ? '' : ' collapsed'}${mobileOpen ? ' mobile-open' : ''}`}
+      aria-label="Primary navigation"
+    >
+      <ul className="et-nav-links">
+        <li>
+          <button
+            type="button"
+            className="et-nav-trigger"
+            onClick={onTogglePin}
+            title={pinned ? 'Collapse sidebar' : 'Pin sidebar open'}
+            aria-pressed={pinned}
+          >
+            <Menu size={17} />
+            <span className="et-nav-label">Navigation</span>
+          </button>
+        </li>
 
-      <nav className="sidebar-nav">
-        {NAV_ITEMS.filter((item) => {
-          if (!item.permission) return true;
-          if (user?.roleName === 'SUPER ADMIN') return true;
-          const [mod, act] = item.permission;
-          return Boolean(user?.permissions?.[mod]?.includes(act));
-        }).map((item) => {
-          const Icon = ICONS[item.icon];
+        <li className="et-nav-search">
+          <div className="et-nav-search-box">
+            <Search size={13} className="et-nav-search-icon" />
+            <input
+              type="search"
+              className="et-nav-search-input"
+              placeholder="Search modules..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <button
+                type="button"
+                className="et-nav-search-clear"
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+        </li>
+
+        {visibleGroups.length === 0 && (
+          <li style={{ padding: '10px 14px', fontSize: 11.5, color: '#6b7591', textAlign: 'center' }}>
+            No matching modules
+          </li>
+        )}
+
+        {visibleGroups.map((group) => {
+          const Icon = ICONS[group.icon];
+          const active = isGroupActive(group);
+          const isOpen = search.trim() ? true : Boolean(openMenus[group.id]);
+
+          if (group.path) {
+            return (
+              <li key={group.id} className="et-nav-item">
+                <NavLink
+                  to={group.path}
+                  onClick={onCloseMobile}
+                  className={`et-nav-row${active ? ' active' : ''}`}
+                >
+                  {Icon && <Icon size={16} className="et-nav-icon" />}
+                  <span className="et-nav-label">{group.label}</span>
+                </NavLink>
+              </li>
+            );
+          }
+
           return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
-            >
-              {Icon && <Icon size={17} />}
-              <span style={{ flex: 1 }}>{item.label}</span>
-              {item.badge && (
-                <span className="badge badge-primary" style={{ fontSize: 10, padding: '2px 7px' }}>
-                  {item.badge}
-                </span>
+            <li key={group.id} className="et-nav-item">
+              <button
+                type="button"
+                className={`et-nav-row${active ? ' active' : ''}`}
+                onClick={() => toggleGroup(group.id)}
+                aria-expanded={isOpen}
+              >
+                {Icon && <Icon size={16} className="et-nav-icon" />}
+                <span className="et-nav-label">{group.label}</span>
+                <ChevronDown size={13} className={`et-nav-arrow${isOpen ? ' open' : ''}`} />
+              </button>
+
+              {isOpen && (
+                <ul className="et-submenu">
+                  {group.children.map((child) => {
+                    const childActive = isPathActive(child.path);
+                    return (
+                      <li key={child.path}>
+                        <NavLink
+                          to={child.path}
+                          onClick={onCloseMobile}
+                          className={`et-submenu-link${childActive ? ' active' : ''}`}
+                        >
+                          <ArrowRight size={10} />
+                          <span style={{ flex: 1 }}>{child.label}</span>
+                          {child.badge && (
+                            <span className="badge badge-primary" style={{ fontSize: 9, padding: '1px 6px' }}>
+                              {child.badge}
+                            </span>
+                          )}
+                        </NavLink>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
-            </NavLink>
+            </li>
           );
         })}
-      </nav>
-
-      <div
-        style={{
-          borderTop: '1px solid var(--border-light)',
-          paddingTop: 14,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 10,
-        }}
-      >
-        {user && (
-          <div style={{ padding: '0 8px' }}>
-            <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>
-              {user.name}
-            </div>
-            <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-              {user.roleName} • {user.companyName}
-            </div>
-          </div>
-        )}
-        <button type="button" onClick={handleLogout} className="btn btn-outline" style={{ width: '100%' }}>
-          <LogOut size={15} />
-          Sign out
-        </button>
-      </div>
+      </ul>
     </aside>
   );
 }
