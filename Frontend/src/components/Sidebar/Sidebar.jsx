@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
@@ -74,21 +74,21 @@ export function Sidebar({ pinned, onTogglePin, mobileOpen, onCloseMobile }) {
     return group.children?.some((child) => location.pathname === child.path.split('?')[0]);
   };
 
-  const [openMenus, setOpenMenus] = useState(() => {
-    const initial = {};
-    NAV_GROUPS.forEach((g) => {
-      if (g.children && isGroupActive(g)) {
-        initial[g.id] = true;
-      }
-    });
-    if (Object.keys(initial).length === 0) {
-      initial['users-permissions'] = true;
-    }
-    return initial;
-  });
+  const activeGroupId = useMemo(() => {
+    const match = NAV_GROUPS.find(
+      (g) => g.children && g.children.some((child) => location.pathname === child.path.split('?')[0])
+    );
+    return match ? match.id : null;
+  }, [location.pathname]);
+
+  const [openGroupId, setOpenGroupId] = useState(() => activeGroupId);
+
+  useEffect(() => {
+    setOpenGroupId(activeGroupId);
+  }, [activeGroupId]);
 
   const toggleGroup = (id) => {
-    setOpenMenus((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenGroupId((prev) => (prev === id ? null : id));
   };
 
   return (
@@ -142,14 +142,17 @@ export function Sidebar({ pinned, onTogglePin, mobileOpen, onCloseMobile }) {
         {visibleGroups.map((group) => {
           const Icon = ICONS[group.icon];
           const active = isGroupActive(group);
-          const isOpen = search.trim() ? true : Boolean(openMenus[group.id]);
+          const isOpen = search.trim() ? true : openGroupId === group.id;
 
           if (group.path) {
             return (
               <li key={group.id} className="et-nav-item">
                 <NavLink
                   to={group.path}
-                  onClick={onCloseMobile}
+                  onClick={() => {
+                    setOpenGroupId(null);
+                    onCloseMobile();
+                  }}
                   className={`et-nav-row${active ? ' active' : ''}`}
                 >
                   {Icon && <Icon size={16} className="et-nav-icon" />}
