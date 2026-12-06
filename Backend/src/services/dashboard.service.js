@@ -78,7 +78,10 @@ async function getDashboardSummary(companyId, userId) {
          (SELECT COUNT(*)::int FROM users WHERE company_id = $1 AND status <> 'active') AS inactive_employees,
          (SELECT COUNT(*)::int FROM departments WHERE company_id = $1 AND status = 'active') AS departments_count,
          (SELECT COUNT(*)::int FROM roles WHERE company_id = $1) AS roles_count,
-         (SELECT COUNT(*)::int FROM users WHERE company_id = $1 AND manager_1_id = $2 AND status = 'active') AS direct_reports_count`,
+         (SELECT COUNT(*)::int FROM users WHERE company_id = $1 AND manager_1_id = $2 AND status = 'active') AS direct_reports_count,
+         (SELECT COUNT(*)::int FROM tasks WHERE company_id = $1 AND assigned_to = $2 AND status = 'pending') AS my_pending_tasks,
+         (SELECT COUNT(*)::int FROM tasks WHERE company_id = $1 AND status = 'pending') AS company_pending_tasks,
+         (SELECT COUNT(*)::int FROM tasks WHERE company_id = $1 AND status = 'waiting_approval') AS waiting_approval_tasks`,
       [companyId, userId]
     ),
     query(
@@ -122,6 +125,9 @@ async function getDashboardSummary(companyId, userId) {
       departmentsCount: c.departments_count || 0,
       rolesCount: c.roles_count || 0,
       directReportsCount: c.direct_reports_count || 0,
+      myPendingTasks: c.my_pending_tasks || 0,
+      companyPendingTasks: c.company_pending_tasks || 0,
+      waitingApprovalTasks: c.waiting_approval_tasks || 0,
     },
     reportingTo: manager
       ? {

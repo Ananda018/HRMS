@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const { query, withTransaction } = require('../config/db');
 const { DEFAULT_ROLES, ROLE_NAMES } = require('../constants/roles');
+const { seedCompanyMasters } = require('./masterSeed.service');
 const AppError = require('../utils/AppError');
 const { signAccessToken } = require('../utils/jwt');
 
@@ -87,6 +88,8 @@ async function registerCompany({ companyName, name, email, password, phone }) {
        VALUES ($1, $2, $3, $4, TRUE)`,
       [company.id, fy.name, fy.startDate, fy.endDate]
     );
+
+    await seedCompanyMasters(client, company.id);
 
     const userRes = await client.query(
       `INSERT INTO users (company_id, role_id, employee_code, name, email, password_hash)

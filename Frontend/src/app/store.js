@@ -3,6 +3,10 @@ import authReducer from '../features/auth/authSlice';
 import employeesReducer from '../features/employees/employeesSlice';
 import rolesReducer from '../features/roles/rolesSlice';
 import dashboardReducer from '../features/dashboard/dashboardSlice';
+import tasksReducer from '../features/tasks/tasksSlice';
+import mastersReducer from '../features/masters/mastersSlice';
+import projectsReducer from '../features/projects/projectsSlice';
+import effortsReducer from '../features/efforts/effortsSlice';
 
 export const store = configureStore({
   reducer: {
@@ -10,5 +14,9 @@ export const store = configureStore({
     employees: employeesReducer,
     roles: rolesReducer,
     dashboard: dashboardReducer,
+    tasks: tasksReducer,
+    masters: mastersReducer,
+    projects: projectsReducer,
+    efforts: effortsReducer,
   },
 });

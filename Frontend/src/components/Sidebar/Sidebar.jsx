@@ -7,6 +7,8 @@ import {
   X,
   Home,
   Users,
+  FolderKanban,
+  Sliders,
   CheckSquare,
   CalendarCheck,
   UserCircle,
@@ -18,6 +20,8 @@ import { NAV_GROUPS } from '../../data/navigation';
 const ICONS = {
   Home,
   Users,
+  FolderKanban,
+  Sliders,
   CheckSquare,
   CalendarCheck,
   UserCircle,

@@ -223,12 +223,12 @@ export function Dashboard() {
             <CheckSquare size={19} />
           </div>
           <div>
-            <div className="ds-stat-label">Tasks Module</div>
-            <div className="ds-stat-value" style={{ fontSize: 16, color: '#ca8a04' }}>
-              Next Up
+            <div className="ds-stat-label">Pending Tasks</div>
+            <div className="ds-stat-value" style={{ color: '#ca8a04' }}>
+              {loading ? '—' : stats.myPendingTasks}
             </div>
             <div className="ds-stat-sub" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-              Open Tasks <ChevronRight size={11} />
+              {stats.companyPendingTasks} team &middot; {stats.waitingApprovalTasks} approval <ChevronRight size={11} />
             </div>
           </div>
         </Link>
@@ -395,7 +395,7 @@ export function Dashboard() {
               { label: 'Multi-tenant Auth & Company Onboarding', done: true, to: '/account' },
               { label: 'Employee Directory (Create, Edit, Delete & Managers)', done: true, to: '/employees' },
               { label: 'Custom Roles & Permission Matrix', done: true, to: '/roles' },
-              { label: 'Task Management (Assign, Board, Calendar, Approvals)', done: false, to: '/tasks' },
+              { label: 'Task Management (Assign, Board, Calendar, Approvals)', done: true, to: '/tasks' },
               { label: 'Leave Management (Types, Policies, Requests, Calendar)', done: false, to: '/leaves' },
             ].map((item) => (
               <Link

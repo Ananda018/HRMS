@@ -17,7 +17,7 @@ export function setStoredToken(token) {
 export async function apiRequest(endpoint, options = {}) {
   const token = getStoredToken();
   const headers = {
-    'Content-Type': 'application/json',
+    ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
     ...(options.headers || {}),
   };
 

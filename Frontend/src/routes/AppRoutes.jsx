@@ -10,6 +10,12 @@ import { Dashboard } from '../pages/MainPages/Dashboard/Dashboard';
 import { Employees } from '../pages/MainPages/Employees/Employees';
 import { Roles } from '../pages/MainPages/Roles/Roles';
 import { Tasks } from '../pages/MainPages/Tasks/Tasks';
+import { Efforts } from '../pages/MainPages/Efforts/Efforts';
+import { Projects } from '../pages/MainPages/Projects/Projects';
+import { ProjectTasks } from '../pages/MainPages/Projects/ProjectTasks';
+import { ProjectTaskBoard } from '../pages/MainPages/Projects/ProjectTaskBoard';
+import { Clients } from '../pages/MainPages/Clients/Clients';
+import { MasterSettings } from '../pages/MainPages/Masters/MasterSettings';
 import { Leaves } from '../pages/MainPages/Leaves/Leaves';
 import { Account } from '../pages/MainPages/Account/Account';
 
@@ -28,7 +34,24 @@ export function AppRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/employees" element={<Employees />} />
           <Route path="/roles" element={<Roles />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/:projectId/tasks" element={<ProjectTasks />} />
+          <Route path="/project-task-board" element={<ProjectTaskBoard />} />
+          <Route path="/clients" element={<Clients />} />
           <Route path="/tasks" element={<Tasks />} />
+          <Route path="/efforts" element={<Efforts />} />
+          <Route
+            path="/masters/project-statuses"
+            element={<MasterSettings type="project-statuses" />}
+          />
+          <Route
+            path="/masters/effort-types"
+            element={<MasterSettings type="effort-types" />}
+          />
+          <Route
+            path="/masters/work-statuses"
+            element={<MasterSettings type="work-statuses" />}
+          />
           <Route path="/leaves" element={<Leaves />} />
           <Route path="/account" element={<Account />} />
         </Route>
