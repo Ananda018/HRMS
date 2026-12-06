@@ -80,7 +80,25 @@ const authorize = (moduleKey, actionKey) => (req, _res, next) => {
   return next(new AppError('You do not have permission to perform this action.', 403, 'FORBIDDEN'));
 };
 
+const authorizeAny = (moduleKey, actionKeys = []) => (req, _res, next) => {
+  if (!req.user) {
+    return next(new AppError('Authentication required.', 401, 'UNAUTHORIZED'));
+  }
+
+  if (req.user.roleName === ROLE_NAMES.SUPER_ADMIN) {
+    return next();
+  }
+
+  const moduleActions = req.user.permissions?.[moduleKey];
+  if (Array.isArray(moduleActions) && actionKeys.some((k) => moduleActions.includes(k))) {
+    return next();
+  }
+
+  return next(new AppError('You do not have permission to perform this action.', 403, 'FORBIDDEN'));
+};
+
 module.exports = {
   authenticate,
   authorize,
+  authorizeAny,
 };

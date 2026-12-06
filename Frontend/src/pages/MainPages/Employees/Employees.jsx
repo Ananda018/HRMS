@@ -36,17 +36,6 @@ export function Employees() {
     dispatch(fetchTeamData());
   }, [dispatch]);
 
-  const defaultRoleId = () => {
-    const empRole = roles.find((r) => r.name === 'EMPLOYEE') || roles[0];
-    return empRole ? String(empRole.id) : '';
-  };
-
-  useEffect(() => {
-    if (roles.length > 0 && !form.roleId && !editingUser) {
-      setForm((prev) => ({ ...prev, roleId: defaultRoleId() }));
-    }
-  }, [roles, form.roleId, editingUser]);
-
   const isSuperAdmin = currentUser?.roleName === 'SUPER ADMIN';
   const canCreate = isSuperAdmin || currentUser?.permissions?.employees?.includes('create');
   const canEdit = isSuperAdmin || currentUser?.permissions?.employees?.includes('edit');
@@ -57,7 +46,7 @@ export function Employees() {
     setNotice('');
     setEditingUser(null);
     setConfirmDeleteId(null);
-    setForm(emptyForm(defaultRoleId()));
+    setForm(emptyForm(''));
     setShowForm(true);
   };
 
@@ -230,6 +219,7 @@ export function Employees() {
                   value={form.roleId}
                   onChange={(e) => setForm((p) => ({ ...p, roleId: e.target.value }))}
                 >
+                  <option value="">-- Select Role --</option>
                   {roles.map((role) => (
                     <option key={role.id} value={role.id}>{role.name}</option>
                   ))}

@@ -43,11 +43,11 @@ export function BookEffortModal({ open, onClose, onSuccess, initialTask = null, 
       setMin('0');
       setDescription('');
     }
-    setEffortTypeId(effortTypes[0]?.id ? String(effortTypes[0].id) : '');
-    setWorkStatusId(workStatuses[0]?.id ? String(workStatuses[0].id) : '');
+    setEffortTypeId('');
+    setWorkStatusId('');
     setBookingInfo(null);
     setProjectTasks([]);
-  }, [open, initialTask, defaultDate, effortTypes, workStatuses]);
+  }, [open, initialTask, defaultDate]);
 
   useEffect(() => {
     if (!open || !projectId) {
@@ -245,6 +245,11 @@ export function BookEffortModal({ open, onClose, onSuccess, initialTask = null, 
                     <option key={et.id} value={et.id}>{et.name}</option>
                   ))}
                 </select>
+                {effortTypes.length === 0 && (
+                  <div style={{ fontSize: 11, color: '#b45309', marginTop: 4 }}>
+                    No effort types found. Create in Master Settings -&gt; Effort Types.
+                  </div>
+                )}
               </div>
               <div className="et-field">
                 <label>Work Status *</label>
@@ -254,6 +259,11 @@ export function BookEffortModal({ open, onClose, onSuccess, initialTask = null, 
                     <option key={ws.id} value={ws.id}>{ws.name}</option>
                   ))}
                 </select>
+                {workStatuses.length === 0 && (
+                  <div style={{ fontSize: 11, color: '#b45309', marginTop: 4 }}>
+                    No work statuses found. Create in Master Settings -&gt; Work Status.
+                  </div>
+                )}
               </div>
             </div>
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -9,12 +9,23 @@ import {
   CheckSquare,
   CalendarOff,
   CalendarCheck2,
+  CalendarX2,
+  BellRing,
   Shield,
   ChevronRight,
   CheckCircle2,
   Circle,
 } from 'lucide-react';
 import { fetchDashboardSummary } from '../../../features/dashboard/dashboardSlice';
+
+const LEAVE_STATUS_META = {
+  pending: { label: 'Pending', cls: 'pending' },
+  approved: { label: 'Approved', cls: 'approved' },
+  rejected: { label: 'Rejected', cls: 'rejected' },
+  cancelled: { label: 'Cancelled', cls: 'cancelled' },
+  withdraw_requested: { label: 'Withdrawal requested', cls: 'withdraw' },
+  withdrawn: { label: 'Withdrawn', cls: 'cancelled' },
+};
 
 const AVATAR_COLORS = ['#4154f1', '#2eca6a', '#ff9800', '#e53935', '#00bcd4', '#9c27b0', '#059669'];
 
@@ -34,15 +45,42 @@ function avatarMeta(name = '') {
 export function Dashboard() {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
-  const { stats, reportingTo, upcomingWishes, recentTeam, loading, error } = useSelector(
-    (state) => state.dashboard
-  );
+  const {
+    stats,
+    canApproveLeaves,
+    pendingLeaveNotifications,
+    latestLeave,
+    reportingTo,
+    upcomingWishes,
+    recentTeam,
+    loading,
+    error,
+  } = useSelector((state) => state.dashboard);
+
+  const [floatCollapsed, setFloatCollapsed] = useState(false);
+  const collapseTimerRef = useRef(null);
 
   useEffect(() => {
     dispatch(fetchDashboardSummary());
   }, [dispatch]);
 
+  const pendingLeaveCount = Number(stats?.pendingLeaveApprovalsCount || 0);
+  const showLeaveNotification = canApproveLeaves && pendingLeaveCount > 0;
+
+  useEffect(() => {
+    if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+    if (!showLeaveNotification) return undefined;
+    setFloatCollapsed(false);
+    collapseTimerRef.current = setTimeout(() => setFloatCollapsed(true), 4000);
+    return () => {
+      if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+    };
+  }, [showLeaveNotification, pendingLeaveCount]);
+
   const managerAvatar = reportingTo ? avatarMeta(reportingTo.name) : null;
+  const latestLeaveMeta = latestLeave
+    ? LEAVE_STATUS_META[latestLeave.status] || { label: latestLeave.status || 'Unknown', cls: 'cancelled' }
+    : null;
 
   return (
     <div>
@@ -97,6 +135,49 @@ export function Dashboard() {
       {error && (
         <div className="alert-error" style={{ marginBottom: 16 }}>
           {error}
+        </div>
+      )}
+
+      {/* ── Pending Leave Approval Notification (EfforTrak home alert for approvers) ── */}
+      {showLeaveNotification && (
+        <div className="leave-notif-banner" role="status" aria-live="polite">
+          <div className="leave-notif-banner__left">
+            <span className="leave-notif-banner__icon">
+              <BellRing size={18} />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div className="leave-notif-banner__title">
+                <span>Leave Approval Notification</span>
+                <span className="leave-notif-banner__count">
+                  {pendingLeaveCount} {pendingLeaveCount === 1 ? 'request' : 'requests'} pending
+                </span>
+              </div>
+              {pendingLeaveNotifications.length > 0 && (
+                <div className="leave-notif-banner__items">
+                  {pendingLeaveNotifications.slice(0, 3).map((item) => (
+                    <span key={item.id} className="leave-notif-banner__chip">
+                      <strong>{item.employeeName}</strong>
+                      <span>
+                        · {item.leaveTypeName} ({item.startDate}
+                        {item.endDate && item.endDate !== item.startDate ? ` – ${item.endDate}` : ''},{' '}
+                        {item.totalDays}d)
+                      </span>
+                      {item.status === 'withdraw_requested' && <span>· Withdraw</span>}
+                    </span>
+                  ))}
+                  {pendingLeaveCount > 3 && (
+                    <span style={{ fontSize: 11, color: '#991b1b', fontWeight: 700, alignSelf: 'center' }}>
+                      +{pendingLeaveCount - 3} more
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <Link to="/leaves?tab=requests" className="leave-notif-banner__cta">
+            Review &amp; Decide <ChevronRight size={14} />
+          </Link>
         </div>
       )}
 
@@ -233,17 +314,40 @@ export function Dashboard() {
           </div>
         </Link>
 
-        <Link to="/leaves" className="ds-stat-card">
-          <div className="ds-stat-icon" style={{ background: '#f3e8ff', color: '#7c3aed' }}>
+        <Link
+          to={showLeaveNotification ? '/leaves?tab=requests' : '/leaves'}
+          className="ds-stat-card"
+        >
+          <div
+            className="ds-stat-icon"
+            style={{
+              background: showLeaveNotification ? '#fee2e2' : '#f3e8ff',
+              color: showLeaveNotification ? '#dc2626' : '#7c3aed',
+            }}
+          >
             <CalendarOff size={19} />
           </div>
           <div>
-            <div className="ds-stat-label">Leave Module</div>
-            <div className="ds-stat-value" style={{ fontSize: 16, color: '#7c3aed' }}>
-              Next Up
+            <div className="ds-stat-label">
+              {canApproveLeaves ? 'Leave Approvals' : 'My Leaves'}
+            </div>
+            <div
+              className="ds-stat-value"
+              style={{ color: showLeaveNotification ? '#dc2626' : '#7c3aed' }}
+            >
+              {loading
+                ? '—'
+                : canApproveLeaves
+                  ? pendingLeaveCount
+                  : stats.myApprovedLeaves}
             </div>
             <div className="ds-stat-sub" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-              Open Leaves <ChevronRight size={11} />
+              {canApproveLeaves
+                ? showLeaveNotification
+                  ? 'Pending review'
+                  : 'All caught up'
+                : `${stats.myPendingLeaves || 0} pending`}{' '}
+              <ChevronRight size={11} />
             </div>
           </div>
         </Link>
@@ -258,13 +362,58 @@ export function Dashboard() {
           <span>My Latest Leave</span>
         </div>
 
-        <span style={{ color: '#8a95aa', fontSize: 11.5, fontStyle: 'italic' }}>
-          No leave applications yet. Leave Management is ready to wire next.
-        </span>
+        {latestLeave ? (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 20px', minWidth: 0 }}>
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 800, color: '#202a49' }}>
+                  {latestLeave.leaveTypeName}
+                </div>
+                <div style={{ fontSize: 10, color: '#8a95aa' }}>
+                  Applied {latestLeave.createdAt ? String(latestLeave.createdAt).slice(0, 10) : 'recently'}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <div>
+                  <div style={{ fontSize: 9.5, color: '#929caf', fontWeight: 700, textTransform: 'uppercase' }}>
+                    Leave dates
+                  </div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#46516b' }}>
+                    {latestLeave.startDate}
+                    {latestLeave.endDate && latestLeave.endDate !== latestLeave.startDate
+                      ? ` – ${latestLeave.endDate}`
+                      : ''}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 9.5, color: '#929caf', fontWeight: 700, textTransform: 'uppercase' }}>
+                    Duration
+                  </div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#46516b' }}>
+                    {latestLeave.totalDays} day{latestLeave.totalDays === 1 ? '' : 's'}
+                  </div>
+                </div>
+              </div>
+            </div>
 
-        <Link to="/leaves" className="badge badge-neutral" style={{ textDecoration: 'none' }}>
-          No request
-        </Link>
+            <Link
+              to="/leaves"
+              className={`my-leave-mini__status my-leave-mini__status--${latestLeaveMeta.cls}`}
+            >
+              {latestLeaveMeta.label}
+            </Link>
+          </>
+        ) : (
+          <>
+            <span style={{ color: '#8a95aa', fontSize: 11.5, fontStyle: 'italic' }}>
+              No leave applications yet.
+            </span>
+
+            <Link to="/leaves?tab=apply" className="my-leave-mini__status my-leave-mini__status--cancelled">
+              Apply Leave
+            </Link>
+          </>
+        )}
       </aside>
 
       {/* ── Team Preview & Setup Progress (from dashboard.php insights) ─── */}
@@ -396,7 +545,7 @@ export function Dashboard() {
               { label: 'Employee Directory (Create, Edit, Delete & Managers)', done: true, to: '/employees' },
               { label: 'Custom Roles & Permission Matrix', done: true, to: '/roles' },
               { label: 'Task Management (Assign, Board, Calendar, Approvals)', done: true, to: '/tasks' },
-              { label: 'Leave Management (Types, Policies, Requests, Calendar)', done: false, to: '/leaves' },
+              { label: 'Leave Management (Types, Policies, Requests, Calendar)', done: true, to: '/leaves' },
             ].map((item) => (
               <Link
                 key={item.label}
@@ -420,6 +569,32 @@ export function Dashboard() {
           </div>
         </div>
       </div>
+      {/* ── Floating Pending Leave Notification Pill (from dashboard.php #leaveFloatBtn) ── */}
+      {showLeaveNotification && (
+        <div
+          id="leaveFloatBtn"
+          className={`pend-float-btn${floatCollapsed ? ' collapsed' : ''}`}
+          title="Pending leave approvals"
+          onMouseEnter={() => {
+            if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+            setFloatCollapsed(false);
+          }}
+          onMouseLeave={() => {
+            if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+            collapseTimerRef.current = setTimeout(() => setFloatCollapsed(true), 2000);
+          }}
+        >
+          <Link className="pend-float-inner" to="/leaves?tab=requests">
+            <span className="pend-float-icon">
+              <CalendarX2 size={14} />
+            </span>
+            <span className="pend-float-label">
+              {pendingLeaveCount} Leave{pendingLeaveCount > 1 ? 's' : ''} Pending
+            </span>
+          </Link>
+          <span className="pend-float-badge">{pendingLeaveCount}</span>
+        </div>
+      )}
     </div>
   );
 }

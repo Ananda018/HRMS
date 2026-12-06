@@ -78,7 +78,9 @@ async function createUser(companyId, payload) {
   await ensureBelongsToCompany('departments', payload.departmentId, companyId, 'department');
   await ensureBelongsToCompany('users', payload.managerId, companyId, 'reporting manager');
 
-  const existing = await query('SELECT id FROM users WHERE email = $1 LIMIT 1', [payload.email]);
+  const existing = await query('SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1', [
+    payload.email,
+  ]);
   if (existing.rows.length > 0) {
     throw new AppError('An employee with this email already exists.', 409, 'EMAIL_EXISTS');
   }
@@ -128,8 +130,8 @@ async function updateUser(companyId, actorId, userId, payload) {
     throw new AppError('An employee cannot be their own reporting manager.', 400, 'SELF_MANAGER');
   }
 
-  if (payload.email && payload.email !== current.email) {
-    const dup = await query('SELECT id FROM users WHERE email = $1 AND id <> $2 LIMIT 1', [
+  if (payload.email && payload.email.toLowerCase() !== String(current.email || '').toLowerCase()) {
+    const dup = await query('SELECT id FROM users WHERE LOWER(email) = LOWER($1) AND id <> $2 LIMIT 1', [
       payload.email,
       userId,
     ]);

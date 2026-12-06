@@ -1,0 +1,208 @@
+.lv-page {
+  --lv-primary: #4154f1;
+  --lv-primary-dark: #2337cc;
+  --lv-text: #17213a;
+  --lv-muted: #6b7591;
+  --lv-border: #e1e6ef;
+}
+
+/* Leave Type Cards Grid (apply.php) */
+.lv-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.lv-type-card {
+  background: #fff;
+  border: 1px solid #e4e9f2;
+  border-top-width: 4px;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(20, 38, 90, 0.05);
+  transition: transform 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+
+.lv-type-card:hover:not(.disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(20, 38, 90, 0.1);
+}
+
+.lv-type-card.disabled {
+  filter: grayscale(1);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lv-progress-track {
+  height: 6px;
+  background: #edf0f6;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.lv-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.25s;
+}
+
+.lv-duration-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1.5px solid #dce2ee;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lv-duration-btn {
+  border: none;
+  background: #fff;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #59657a;
+  cursor: pointer;
+}
+
+.lv-duration-btn.active {
+  background: #4154f1;
+  color: #fff;
+}
+
+/* Pending Review Spotlight Card (list.php) */
+.lv-pending-card {
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(217, 119, 6, 0.08);
+}
+
+.lv-pending-head {
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-bottom: 1px solid #fde68a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lv-4-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+  .lv-4-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Accordion cards for Leave Types & FY Policies */
+.lv-lt-card {
+  background: #fff;
+  border: 1px solid #dfe4ee;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.lv-lt-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  user-select: none;
+  background: #fff;
+}
+
+.lv-lt-head:hover {
+  background: #fafbff;
+}
+
+.lv-lt-body {
+  border-top: 1px solid #e8eaf0;
+  padding: 14px 16px;
+  background: #f8fafc;
+}
+
+.lv-lt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 960px) {
+  .lv-lt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lv-lt-panel {
+  background: #fff;
+  border: 1px solid #e0e6ef;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+/* Leave Calendar */
+.lv-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid #e2e8f0;
+  border-left: 1px solid #e2e8f0;
+}
+
+.lv-cal-head {
+  background: #f4f6fb;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #59637b;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.lv-cal-cell {
+  min-height: 105px;
+  padding: 6px;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lv-cal-cell.weekoff {
+  background: #f8fafc;
+}
+
+.lv-cal-cell.today {
+  background: #f0f4ff;
+}
+
+.lv-cal-chip {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}

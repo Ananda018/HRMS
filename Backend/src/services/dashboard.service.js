@@ -1,4 +1,5 @@
 const { query } = require('../config/db');
+const { ROLE_NAMES } = require('../constants/roles');
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -70,8 +71,12 @@ function computeUpcomingWishes(rows) {
   return wishes.sort((a, b) => a.daysAway - b.daysAway || a.name.localeCompare(b.name));
 }
 
-async function getDashboardSummary(companyId, userId) {
-  const [countsRes, managerRes, wishesRes, teamRes] = await Promise.all([
+async function getDashboardSummary(companyId, userId, actor = null) {
+  const isSA = actor?.roleName === ROLE_NAMES.SUPER_ADMIN;
+  const leavePerms = Array.isArray(actor?.permissions?.leaves) ? actor.permissions.leaves : [];
+  const canApproveLeaves = isSA || leavePerms.includes('approve');
+
+  const [countsRes, managerRes, wishesRes, teamRes, latestLeaveRes, pendingLeavesRes] = await Promise.all([
     query(
       `SELECT
          (SELECT COUNT(*)::int FROM users WHERE company_id = $1 AND status = 'active') AS active_employees,
@@ -81,7 +86,9 @@ async function getDashboardSummary(companyId, userId) {
          (SELECT COUNT(*)::int FROM users WHERE company_id = $1 AND manager_1_id = $2 AND status = 'active') AS direct_reports_count,
          (SELECT COUNT(*)::int FROM tasks WHERE company_id = $1 AND assigned_to = $2 AND status = 'pending') AS my_pending_tasks,
          (SELECT COUNT(*)::int FROM tasks WHERE company_id = $1 AND status = 'pending') AS company_pending_tasks,
-         (SELECT COUNT(*)::int FROM tasks WHERE company_id = $1 AND status = 'waiting_approval') AS waiting_approval_tasks`,
+         (SELECT COUNT(*)::int FROM tasks WHERE company_id = $1 AND status = 'waiting_approval') AS waiting_approval_tasks,
+         (SELECT COUNT(*)::int FROM leave_requests WHERE company_id = $1 AND user_id = $2 AND status = 'pending') AS my_pending_leaves,
+         (SELECT COUNT(*)::int FROM leave_requests WHERE company_id = $1 AND user_id = $2 AND status = 'approved') AS my_approved_leaves`,
       [companyId, userId]
     ),
     query(
@@ -113,10 +120,43 @@ async function getDashboardSummary(companyId, userId) {
        LIMIT 6`,
       [companyId]
     ),
+    query(
+      `SELECT lr.id, lr.status, lr.day_type, lr.total_days,
+              TO_CHAR(lr.start_date, 'YYYY-MM-DD') AS start_date,
+              TO_CHAR(lr.end_date, 'YYYY-MM-DD') AS end_date,
+              lr.created_at,
+              lt.leave_type_name
+       FROM leave_requests lr
+       LEFT JOIN leave_types lt ON lt.id = lr.leave_type_id
+       WHERE lr.company_id = $1 AND lr.user_id = $2 AND lr.status <> 'deleted'
+       ORDER BY lr.created_at DESC, lr.id DESC
+       LIMIT 1`,
+      [companyId, userId]
+    ),
+    canApproveLeaves
+      ? query(
+          `SELECT lr.id, lr.status, lr.day_type, lr.total_days,
+                  TO_CHAR(lr.start_date, 'YYYY-MM-DD') AS start_date,
+                  TO_CHAR(lr.end_date, 'YYYY-MM-DD') AS end_date,
+                  lr.created_at,
+                  u.name AS employee_name, u.employee_code,
+                  lt.leave_type_name
+           FROM leave_requests lr
+           JOIN users u ON u.id = lr.user_id AND u.company_id = lr.company_id
+           LEFT JOIN leave_types lt ON lt.id = lr.leave_type_id
+           WHERE lr.company_id = $1
+             AND lr.status IN ('pending', 'withdraw_requested')
+             AND lr.user_id <> $2
+           ORDER BY lr.created_at DESC, lr.id DESC`,
+          [companyId, userId]
+        )
+      : Promise.resolve({ rows: [] }),
   ]);
 
   const c = countsRes.rows[0] || {};
   const manager = managerRes.rows[0] || null;
+  const latestLeave = latestLeaveRes.rows[0] || null;
+  const pendingLeaveRows = pendingLeavesRes.rows || [];
 
   return {
     stats: {
@@ -128,7 +168,37 @@ async function getDashboardSummary(companyId, userId) {
       myPendingTasks: c.my_pending_tasks || 0,
       companyPendingTasks: c.company_pending_tasks || 0,
       waitingApprovalTasks: c.waiting_approval_tasks || 0,
+      myPendingLeaves: c.my_pending_leaves || 0,
+      myApprovedLeaves: c.my_approved_leaves || 0,
+      pendingLeaveApprovalsCount: canApproveLeaves ? pendingLeaveRows.length : 0,
     },
+    canApproveLeaves,
+    pendingLeaveNotifications: canApproveLeaves
+      ? pendingLeaveRows.slice(0, 5).map((r) => ({
+          id: r.id,
+          employeeName: r.employee_name,
+          employeeCode: r.employee_code || '',
+          leaveTypeName: r.leave_type_name || 'Leave',
+          dayType: r.day_type,
+          startDate: r.start_date,
+          endDate: r.end_date,
+          totalDays: Number(r.total_days || 0),
+          status: r.status,
+          createdAt: r.created_at,
+        }))
+      : [],
+    latestLeave: latestLeave
+      ? {
+          id: latestLeave.id,
+          leaveTypeName: latestLeave.leave_type_name || 'Leave request',
+          dayType: latestLeave.day_type,
+          startDate: latestLeave.start_date,
+          endDate: latestLeave.end_date,
+          totalDays: Number(latestLeave.total_days || 0),
+          status: latestLeave.status,
+          createdAt: latestLeave.created_at,
+        }
+      : null,
     reportingTo: manager
       ? {
           id: manager.id,

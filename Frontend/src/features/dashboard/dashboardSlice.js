@@ -25,7 +25,13 @@ const dashboardSlice = createSlice({
       myPendingTasks: 0,
       companyPendingTasks: 0,
       waitingApprovalTasks: 0,
+      myPendingLeaves: 0,
+      myApprovedLeaves: 0,
+      pendingLeaveApprovalsCount: 0,
     },
+    canApproveLeaves: false,
+    pendingLeaveNotifications: [],
+    latestLeave: null,
     reportingTo: null,
     upcomingWishes: [],
     recentTeam: [],
@@ -42,6 +48,9 @@ const dashboardSlice = createSlice({
       .addCase(fetchDashboardSummary.fulfilled, (state, action) => {
         state.loading = false;
         state.stats = action.payload.stats;
+        state.canApproveLeaves = Boolean(action.payload.canApproveLeaves);
+        state.pendingLeaveNotifications = action.payload.pendingLeaveNotifications || [];
+        state.latestLeave = action.payload.latestLeave || null;
         state.reportingTo = action.payload.reportingTo;
         state.upcomingWishes = action.payload.upcomingWishes || [];
         state.recentTeam = action.payload.recentTeam || [];

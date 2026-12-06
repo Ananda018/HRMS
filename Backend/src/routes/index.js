@@ -10,6 +10,7 @@ const masterRoutes = require('./master.routes');
 const clientRoutes = require('./client.routes');
 const projectRoutes = require('./project.routes');
 const effortRoutes = require('./effort.routes');
+const leaveRoutes = require('./leave.routes');
 
 const router = express.Router();
 
@@ -32,5 +33,6 @@ router.use('/masters', masterRoutes);
 router.use('/clients', clientRoutes);
 router.use('/projects', projectRoutes);
 router.use('/efforts', effortRoutes);
+router.use('/leaves', leaveRoutes);
 
 module.exports = router;

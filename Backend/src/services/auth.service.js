@@ -1,7 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { query, withTransaction } = require('../config/db');
 const { DEFAULT_ROLES, ROLE_NAMES } = require('../constants/roles');
-const { seedCompanyMasters } = require('./masterSeed.service');
 const AppError = require('../utils/AppError');
 const { signAccessToken } = require('../utils/jwt');
 
@@ -48,7 +47,7 @@ function formatAuthUser(row) {
 }
 
 async function registerCompany({ companyName, name, email, password, phone }) {
-  const existing = await query('SELECT id FROM users WHERE email = $1 LIMIT 1', [email]);
+  const existing = await query('SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1', [email]);
   if (existing.rows.length > 0) {
     throw new AppError('An account with this email already exists.', 409, 'EMAIL_EXISTS');
   }
@@ -89,7 +88,14 @@ async function registerCompany({ companyName, name, email, password, phone }) {
       [company.id, fy.name, fy.startDate, fy.endDate]
     );
 
-    await seedCompanyMasters(client, company.id);
+    await client.query(
+      `INSERT INTO leave_withdraw_settings (
+         company_id, allow_user_withdraw, withdraw_mode, user_withdraw_before_days, admin_withdraw_past_days
+       )
+       VALUES ($1, TRUE, 'approval_required', 1, 30)
+       ON CONFLICT (company_id) DO NOTHING`,
+      [company.id]
+    );
 
     const userRes = await client.query(
       `INSERT INTO users (company_id, role_id, employee_code, name, email, password_hash)
@@ -134,7 +140,7 @@ async function login({ email, password }) {
      FROM users u
      JOIN roles r ON r.id = u.role_id AND r.company_id = u.company_id
      JOIN companies c ON c.id = u.company_id
-     WHERE u.email = $1
+     WHERE LOWER(u.email) = LOWER($1)
      LIMIT 1`,
     [email]
   );

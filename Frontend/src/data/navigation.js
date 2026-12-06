@@ -48,11 +48,13 @@ export const NAV_GROUPS = [
     label: 'Leave Management',
     icon: 'CalendarCheck',
     children: [
-      { label: 'Leave Overview', path: '/leaves', badge: 'Next' },
-      { label: 'Leave Types', path: '/leaves?tab=types' },
-      { label: 'Leave Requests', path: '/leaves?tab=requests' },
-      { label: 'Apply Leave', path: '/leaves?tab=apply' },
+      { label: 'My Leave History', path: '/leaves', permission: ['leaves', 'apply'] },
+      { label: 'Apply Leave', path: '/leaves?tab=apply', permission: ['leaves', 'apply'] },
+      { label: 'Leave Requests', path: '/leaves?tab=requests', permission: ['leaves', 'view_team'] },
+      { label: 'Leave Balance', path: '/leaves?tab=balances', permission: ['leaves', 'manage_balances'] },
+      { label: 'Leave Types & Policies', path: '/leaves?tab=types', permission: ['leaves', 'manage_types'] },
       { label: 'Leave Calendar', path: '/leaves?tab=calendar' },
+      { label: 'Holidays', path: '/leaves?tab=holidays', permission: ['leaves', 'manage_types'] },
     ],
   },
   {

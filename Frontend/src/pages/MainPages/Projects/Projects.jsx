@@ -59,8 +59,7 @@ export function Projects() {
 
   const openCreate = () => {
     setEditing(null);
-    const defaultStatus = projectStatuses[0]?.id ? String(projectStatuses[0].id) : '';
-    setForm(emptyProject(defaultStatus));
+    setForm(emptyProject(''));
     setError('');
     setShowModal(true);
   };
@@ -307,6 +306,11 @@ export function Projects() {
                         <option key={ps.id} value={ps.id}>{ps.name}</option>
                       ))}
                     </select>
+                    {projectStatuses.length === 0 && (
+                      <div style={{ fontSize: 11, color: '#b45309', marginTop: 4 }}>
+                        No statuses found. Add one in Master Settings -&gt; Project Status.
+                      </div>
+                    )}
                   </div>
                   <div className="et-field">
                     <label>Client</label>

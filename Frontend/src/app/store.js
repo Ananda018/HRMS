@@ -7,6 +7,7 @@ import tasksReducer from '../features/tasks/tasksSlice';
 import mastersReducer from '../features/masters/mastersSlice';
 import projectsReducer from '../features/projects/projectsSlice';
 import effortsReducer from '../features/efforts/effortsSlice';
+import leavesReducer from '../features/leaves/leavesSlice';
 
 export const store = configureStore({
   reducer: {
@@ -18,5 +19,6 @@ export const store = configureStore({
     masters: mastersReducer,
     projects: projectsReducer,
     efforts: effortsReducer,
+    leaves: leavesReducer,
   },
 });
