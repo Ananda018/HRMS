@@ -43,6 +43,7 @@ function formatAuthUser(row) {
     email: row.email,
     dob: row.dob || null,
     doj: row.doj,
+    isScreenshotUser: Boolean(row.is_screenshot_user),
   };
 }
 
@@ -98,9 +99,9 @@ async function registerCompany({ companyName, name, email, password, phone }) {
     );
 
     const userRes = await client.query(
-      `INSERT INTO users (company_id, role_id, employee_code, name, email, password_hash)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id, company_id, role_id, department_id, manager_1_id, employee_code, name, email,
+      `INSERT INTO users (company_id, role_id, employee_code, name, email, password_hash, is_screenshot_user)
+       VALUES ($1, $2, $3, $4, $5, $6, TRUE)
+       RETURNING id, company_id, role_id, department_id, manager_1_id, employee_code, name, email, is_screenshot_user,
                  TO_CHAR(dob, 'YYYY-MM-DD') AS dob,
                  TO_CHAR(doj, 'YYYY-MM-DD') AS doj`,
       [company.id, superAdminRole.id, 'EMP-001', name, email, passwordHash]
@@ -134,7 +135,7 @@ async function login({ email, password }) {
             u.employee_code, u.name, u.email, u.password_hash,
             TO_CHAR(u.dob, 'YYYY-MM-DD') AS dob,
             TO_CHAR(u.doj, 'YYYY-MM-DD') AS doj,
-            u.status,
+            u.status, u.is_screenshot_user,
             r.name AS role_name, r.permissions,
             c.name AS company_name, c.slug AS company_slug, c.status AS company_status
      FROM users u
@@ -191,6 +192,7 @@ async function updateProfile(companyId, userId, { name, dob }) {
             u.employee_code, u.name, u.email,
             TO_CHAR(u.dob, 'YYYY-MM-DD') AS dob,
             TO_CHAR(u.doj, 'YYYY-MM-DD') AS doj,
+            u.is_screenshot_user,
             r.name AS role_name, r.permissions,
             c.name AS company_name, c.slug AS company_slug
      FROM users u

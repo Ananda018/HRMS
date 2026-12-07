@@ -17,6 +17,9 @@ import { ProjectTaskBoard } from '../pages/MainPages/Projects/ProjectTaskBoard';
 import { Clients } from '../pages/MainPages/Clients/Clients';
 import { MasterSettings } from '../pages/MainPages/Masters/MasterSettings';
 import { Leaves } from '../pages/MainPages/Leaves/Leaves';
+import { ScreenshotSettings } from '../pages/MainPages/Screenshots/ScreenshotSettings';
+import { ScreenshotReport } from '../pages/MainPages/Screenshots/ScreenshotReport';
+import { UserScreenshots } from '../pages/MainPages/Screenshots/UserScreenshots';
 import { Account } from '../pages/MainPages/Account/Account';
 
 export function AppRoutes() {
@@ -53,6 +56,10 @@ export function AppRoutes() {
             element={<MasterSettings type="work-statuses" />}
           />
           <Route path="/leaves" element={<Leaves />} />
+          <Route path="/screenshots/my" element={<UserScreenshots isSelfView />} />
+          <Route path="/screenshots/user/:userId" element={<UserScreenshots />} />
+          <Route path="/screenshots/report" element={<ScreenshotReport />} />
+          <Route path="/screenshots/settings" element={<ScreenshotSettings />} />
           <Route path="/account" element={<Account />} />
         </Route>
       </Route>

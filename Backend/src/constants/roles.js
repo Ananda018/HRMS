@@ -95,6 +95,16 @@ const PERMISSION_CATALOG = [
       { key: 'manage_balances', label: 'Adjust Leave Balances' },
     ],
   },
+  {
+    module: 'screenshots',
+    label: 'Screenshot Monitoring',
+    actions: [
+      { key: 'view_own', label: 'View Own Screenshots' },
+      { key: 'view_team', label: 'View Employee Screenshots' },
+      { key: 'view_report', label: 'View Screenshot Report' },
+      { key: 'manage_settings', label: 'Manage Screenshot Settings' },
+    ],
+  },
 ];
 
 const DEFAULT_ROLES = [
@@ -111,6 +121,7 @@ const DEFAULT_ROLES = [
       masters: ['view', 'manage'],
       tasks: ['view', 'create', 'assign_others', 'add_my_effort', 'approve', 'close'],
       leaves: ['apply', 'view_team', 'approve', 'manage_types', 'manage_balances'],
+      screenshots: ['view_own', 'view_team', 'view_report', 'manage_settings'],
     },
   },
   {
@@ -125,6 +136,7 @@ const DEFAULT_ROLES = [
       masters: ['view'],
       tasks: ['view', 'create', 'assign_others', 'add_my_effort', 'approve', 'close'],
       leaves: ['apply', 'view_team', 'approve'],
+      screenshots: ['view_own', 'view_team', 'view_report'],
     },
   },
   {
@@ -139,6 +151,7 @@ const DEFAULT_ROLES = [
       masters: ['view'],
       tasks: ['view', 'create', 'add_my_effort'],
       leaves: ['apply'],
+      screenshots: ['view_own'],
     },
   },
 ];

@@ -11,6 +11,8 @@ const clientRoutes = require('./client.routes');
 const projectRoutes = require('./project.routes');
 const effortRoutes = require('./effort.routes');
 const leaveRoutes = require('./leave.routes');
+const screenshotRoutes = require('./screenshot.routes');
+const apiv2Routes = require('./apiv2.routes');
 
 const router = express.Router();
 
@@ -34,5 +36,7 @@ router.use('/clients', clientRoutes);
 router.use('/projects', projectRoutes);
 router.use('/efforts', effortRoutes);
 router.use('/leaves', leaveRoutes);
+router.use('/screenshots', screenshotRoutes);
+router.use('/apiv2', apiv2Routes);
 
 module.exports = router;

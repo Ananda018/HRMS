@@ -58,6 +58,16 @@ export const NAV_GROUPS = [
     ],
   },
   {
+    id: 'screenshots',
+    label: 'Screenshot Monitoring',
+    icon: 'Camera',
+    children: [
+      { label: 'My Screenshots', path: '/screenshots/my', permission: ['screenshots', 'view_own'] },
+      { label: 'Screenshot Report', path: '/screenshots/report', permission: ['screenshots', 'view_report'] },
+      { label: 'Screenshot Settings', path: '/screenshots/settings', permission: ['screenshots', 'manage_settings'] },
+    ],
+  },
+  {
     id: 'account',
     label: 'My Account',
     icon: 'UserCircle',

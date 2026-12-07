@@ -19,6 +19,7 @@ const emptyForm = (defaultRoleId = '') => ({
   managerId: '',
   doj: new Date().toISOString().slice(0, 10),
   status: 'active',
+  isScreenshotUser: false,
 });
 
 export function Employees() {
@@ -65,6 +66,7 @@ export function Employees() {
       managerId: emp.managerId ? String(emp.managerId) : '',
       doj: emp.doj ? String(emp.doj).slice(0, 10) : new Date().toISOString().slice(0, 10),
       status: emp.status || 'active',
+      isScreenshotUser: Boolean(emp.isScreenshotUser),
     });
     setShowForm(true);
   };
@@ -87,6 +89,7 @@ export function Employees() {
       departmentId: form.departmentId ? Number(form.departmentId) : null,
       managerId: form.managerId ? Number(form.managerId) : null,
       doj: form.doj,
+      isScreenshotUser: Boolean(form.isScreenshotUser),
     };
 
     if (editingUser) {
@@ -281,6 +284,32 @@ export function Employees() {
                   </select>
                 </div>
               )}
+
+              <div className="form-group" style={{ justifyContent: 'center' }}>
+                <label className="form-label">Desktop Screenshot Tracking</label>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '8px 10px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border-input)',
+                    background: 'var(--bg-page)',
+                    cursor: 'pointer',
+                    fontSize: 13,
+                    fontWeight: 500,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.isScreenshotUser)}
+                    onChange={(e) => setForm((p) => ({ ...p, isScreenshotUser: e.target.checked }))}
+                    style={{ width: 16, height: 16 }}
+                  />
+                  <span>Enable Screenshot Capture</span>
+                </label>
+              </div>
             </div>
 
             <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
@@ -311,19 +340,20 @@ export function Employees() {
                 <th>Department</th>
                 <th>Reporting Manager</th>
                 <th>Status</th>
+                <th>Screenshots</th>
                 {(canEdit || canDelete) && <th style={{ textAlign: 'right' }}>Actions</th>}
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={canEdit || canDelete ? 8 : 7} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
+                  <td colSpan={canEdit || canDelete ? 9 : 8} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
                     Loading employees...
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={canEdit || canDelete ? 8 : 7} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
+                  <td colSpan={canEdit || canDelete ? 9 : 8} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
                     No employees found.
                   </td>
                 </tr>
@@ -347,6 +377,11 @@ export function Employees() {
                       <td>
                         <span className={`badge ${emp.status === 'active' ? 'badge-success' : 'badge-neutral'}`}>
                           {emp.status}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`badge ${emp.isScreenshotUser ? 'badge-primary' : 'badge-neutral'}`}>
+                          {emp.isScreenshotUser ? 'Tracked' : 'Off'}
                         </span>
                       </td>
                       {(canEdit || canDelete) && (

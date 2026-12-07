@@ -27,11 +27,11 @@ async function countActiveSuperAdmins(companyId) {
 }
 
 async function listUsers(companyId) {
-  const result = await query(
+    const result = await query(
     `SELECT u.id, u.company_id, u.role_id, u.department_id, u.manager_1_id,
             u.employee_code, u.name, u.email,
             TO_CHAR(u.doj, 'YYYY-MM-DD') AS doj,
-            u.status, u.created_at,
+            u.status, u.is_screenshot_user, u.created_at,
             r.name AS role_name,
             d.name AS department_name,
             m.name AS manager_name
@@ -58,6 +58,7 @@ async function listUsers(companyId) {
     email: row.email,
     doj: row.doj,
     status: row.status,
+    isScreenshotUser: Boolean(row.is_screenshot_user),
     createdAt: row.created_at,
   }));
 }
@@ -88,8 +89,8 @@ async function createUser(companyId, payload) {
   const passwordHash = await bcrypt.hash(payload.password, 12);
 
   const inserted = await query(
-    `INSERT INTO users (company_id, role_id, department_id, manager_1_id, employee_code, name, email, password_hash, doj)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9::date, CURRENT_DATE))
+    `INSERT INTO users (company_id, role_id, department_id, manager_1_id, employee_code, name, email, password_hash, doj, is_screenshot_user)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9::date, CURRENT_DATE), COALESCE($10, FALSE))
      RETURNING id`,
     [
       companyId,
@@ -101,6 +102,7 @@ async function createUser(companyId, payload) {
       payload.email,
       passwordHash,
       payload.doj || null,
+      Boolean(payload.isScreenshotUser),
     ]
   );
 
@@ -181,6 +183,9 @@ async function updateUser(companyId, actorId, userId, payload) {
   if (payload.managerId !== undefined) pushField('manager_1_id', payload.managerId);
   if (payload.doj !== undefined) pushField('doj', payload.doj);
   if (payload.status !== undefined) pushField('status', payload.status);
+  if (payload.isScreenshotUser !== undefined) {
+    pushField('is_screenshot_user', Boolean(payload.isScreenshotUser));
+  }
 
   if (fields.length > 0) {
     pushField('updated_at', new Date());

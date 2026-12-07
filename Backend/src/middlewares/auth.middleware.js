@@ -23,7 +23,7 @@ const authenticate = asyncHandler(async (req, _res, next) => {
             u.employee_code, u.name, u.email,
             TO_CHAR(u.dob, 'YYYY-MM-DD') AS dob,
             TO_CHAR(u.doj, 'YYYY-MM-DD') AS doj,
-            u.status,
+            u.status, u.is_screenshot_user,
             r.name AS role_name, r.permissions,
             c.name AS company_name, c.slug AS company_slug, c.status AS company_status
      FROM users u
@@ -52,6 +52,7 @@ const authenticate = asyncHandler(async (req, _res, next) => {
     email: user.email,
     dob: user.dob,
     doj: user.doj,
+    isScreenshotUser: Boolean(user.is_screenshot_user),
     companyName: user.company_name,
     companySlug: user.company_slug,
   };
