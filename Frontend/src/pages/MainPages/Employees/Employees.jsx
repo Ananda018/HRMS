@@ -9,6 +9,7 @@ import {
   updateEmployee,
 } from '../../../features/employees/employeesSlice';
 import { attendanceService } from '../../../services/attendanceService';
+import { userService } from '../../../services/userService';
 
 const emptyForm = (defaultRoleId = '') => ({
   name: '',
@@ -38,6 +39,9 @@ export function Employees() {
   const [notice, setNotice] = useState('');
   const [shifts, setShifts] = useState([]);
   const [weekoffPolicies, setWeekoffPolicies] = useState([]);
+  const [addingDept, setAddingDept] = useState(false);
+  const [newDeptName, setNewDeptName] = useState('');
+  const [deptError, setDeptError] = useState('');
   const [form, setForm] = useState(emptyForm());
 
   useEffect(() => {
@@ -55,6 +59,29 @@ export function Employees() {
   const canCreate = isSuperAdmin || currentUser?.permissions?.employees?.includes('create');
   const canEdit = isSuperAdmin || currentUser?.permissions?.employees?.includes('edit');
   const canDelete = isSuperAdmin || currentUser?.permissions?.employees?.includes('delete');
+  const canCreateDepartment =
+    isSuperAdmin || currentUser?.permissions?.departments?.includes('create');
+
+  const handleQuickCreateDepartment = async () => {
+    const trimmed = newDeptName.trim();
+    if (trimmed.length < 2) {
+      setDeptError('Enter at least 2 characters.');
+      return;
+    }
+    setDeptError('');
+    try {
+      const res = await userService.createDepartment({ name: trimmed });
+      const created = res.data?.department;
+      await dispatch(fetchTeamData());
+      if (created?.id) {
+        setForm((p) => ({ ...p, departmentId: String(created.id) }));
+      }
+      setNewDeptName('');
+      setAddingDept(false);
+    } catch (err) {
+      setDeptError(err.message);
+    }
+  };
 
   const openCreate = () => {
     dispatch(clearEmployeesError());
@@ -252,7 +279,29 @@ export function Employees() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Department</label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <label className="form-label" style={{ marginBottom: 4 }}>Department</label>
+                  {canCreateDepartment && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeptError('');
+                        setAddingDept((v) => !v);
+                      }}
+                      style={{
+                        border: 0,
+                        background: 'transparent',
+                        color: '#4154f1',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                    >
+                      {addingDept ? 'Cancel' : '+ New Department'}
+                    </button>
+                  )}
+                </div>
                 <select
                   className="form-select"
                   value={form.departmentId}
@@ -263,6 +312,28 @@ export function Employees() {
                     <option key={dept.id} value={dept.id}>{dept.name}</option>
                   ))}
                 </select>
+                {addingDept && (
+                  <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="New department name"
+                      value={newDeptName}
+                      onChange={(e) => setNewDeptName(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      style={{ whiteSpace: 'nowrap' }}
+                      onClick={handleQuickCreateDepartment}
+                    >
+                      Add
+                    </button>
+                  </div>
+                )}
+                {deptError && (
+                  <div style={{ color: '#e53935', fontSize: 11.5, marginTop: 4 }}>{deptError}</div>
+                )}
               </div>
 
               <div className="form-group">

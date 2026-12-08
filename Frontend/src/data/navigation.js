@@ -11,6 +11,7 @@ export const NAV_GROUPS = [
     icon: 'Users',
     children: [
       { label: 'Employees', path: '/employees', permission: ['employees', 'view'] },
+      { label: 'Departments', path: '/departments', permission: ['departments', 'view'] },
       { label: 'Roles & Permissions', path: '/roles', permission: ['roles', 'view'] },
     ],
   },

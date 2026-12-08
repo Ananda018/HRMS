@@ -8,6 +8,7 @@ import { ForgotPassword } from '../pages/AuthPages/ForgotPassword/ForgotPassword
 import { ResetPassword } from '../pages/AuthPages/ResetPassword/ResetPassword';
 import { Dashboard } from '../pages/MainPages/Dashboard/Dashboard';
 import { Employees } from '../pages/MainPages/Employees/Employees';
+import { Departments } from '../pages/MainPages/Departments/Departments';
 import { Roles } from '../pages/MainPages/Roles/Roles';
 import { Tasks } from '../pages/MainPages/Tasks/Tasks';
 import { Efforts } from '../pages/MainPages/Efforts/Efforts';
@@ -39,6 +40,7 @@ export function AppRoutes() {
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/employees" element={<Employees />} />
+          <Route path="/departments" element={<Departments />} />
           <Route path="/roles" element={<Roles />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:projectId/tasks" element={<ProjectTasks />} />

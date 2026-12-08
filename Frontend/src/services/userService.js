@@ -33,4 +33,15 @@ export const userService = {
       body: JSON.stringify(data),
     });
   },
+  updateDepartment(id, data) {
+    return apiRequest(`/departments/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  },
+  deleteDepartment(id) {
+    return apiRequest(`/departments/${id}`, {
+      method: 'DELETE',
+    });
+  },
 };
