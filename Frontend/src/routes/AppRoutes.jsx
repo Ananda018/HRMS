@@ -20,6 +20,9 @@ import { Leaves } from '../pages/MainPages/Leaves/Leaves';
 import { ScreenshotSettings } from '../pages/MainPages/Screenshots/ScreenshotSettings';
 import { ScreenshotReport } from '../pages/MainPages/Screenshots/ScreenshotReport';
 import { UserScreenshots } from '../pages/MainPages/Screenshots/UserScreenshots';
+import { MyAttendance } from '../pages/MainPages/Attendance/MyAttendance';
+import { AttendanceReport } from '../pages/MainPages/Attendance/AttendanceReport';
+import { AttendanceSettings } from '../pages/MainPages/Attendance/AttendanceSettings';
 import { Account } from '../pages/MainPages/Account/Account';
 
 export function AppRoutes() {
@@ -60,6 +63,9 @@ export function AppRoutes() {
           <Route path="/screenshots/user/:userId" element={<UserScreenshots />} />
           <Route path="/screenshots/report" element={<ScreenshotReport />} />
           <Route path="/screenshots/settings" element={<ScreenshotSettings />} />
+          <Route path="/attendance/my" element={<MyAttendance />} />
+          <Route path="/attendance/report" element={<AttendanceReport />} />
+          <Route path="/attendance/settings" element={<AttendanceSettings />} />
           <Route path="/account" element={<Account />} />
         </Route>
       </Route>

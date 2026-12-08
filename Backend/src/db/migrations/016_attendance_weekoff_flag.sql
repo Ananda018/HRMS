@@ -1,0 +1,2 @@
+ALTER TABLE companies
+  ADD COLUMN IF NOT EXISTS allow_user_weekoff_apply BOOLEAN NOT NULL DEFAULT FALSE;

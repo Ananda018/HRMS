@@ -31,14 +31,18 @@ async function listUsers(companyId) {
     `SELECT u.id, u.company_id, u.role_id, u.department_id, u.manager_1_id,
             u.employee_code, u.name, u.email,
             TO_CHAR(u.doj, 'YYYY-MM-DD') AS doj,
-            u.status, u.is_screenshot_user, u.created_at,
+            u.status, u.is_screenshot_user, u.work_mode, u.is_mobile_attendance_enabled, u.shift_id, u.weekoff_policy_id, u.created_at,
             r.name AS role_name,
             d.name AS department_name,
-            m.name AS manager_name
+            m.name AS manager_name,
+            s.shift_name,
+            wp.policy_name AS weekoff_policy_name
      FROM users u
      JOIN roles r ON r.id = u.role_id AND r.company_id = u.company_id
      LEFT JOIN departments d ON d.id = u.department_id AND d.company_id = u.company_id
      LEFT JOIN users m ON m.id = u.manager_1_id AND m.company_id = u.company_id
+     LEFT JOIN shifts s ON s.id = u.shift_id AND s.company_id = u.company_id
+     LEFT JOIN weekoff_policies wp ON wp.id = u.weekoff_policy_id AND wp.company_id = u.company_id
      WHERE u.company_id = $1
      ORDER BY u.id ASC`,
     [companyId]
@@ -59,6 +63,12 @@ async function listUsers(companyId) {
     doj: row.doj,
     status: row.status,
     isScreenshotUser: Boolean(row.is_screenshot_user),
+    workMode: row.work_mode || 'WFO',
+    isMobileAttendanceEnabled: row.is_mobile_attendance_enabled !== false,
+    shiftId: row.shift_id ? Number(row.shift_id) : null,
+    shiftName: row.shift_name || null,
+    weekoffPolicyId: row.weekoff_policy_id ? Number(row.weekoff_policy_id) : null,
+    weekoffPolicyName: row.weekoff_policy_name || null,
     createdAt: row.created_at,
   }));
 }
@@ -78,6 +88,8 @@ async function createUser(companyId, payload) {
   await ensureBelongsToCompany('roles', payload.roleId, companyId, 'role');
   await ensureBelongsToCompany('departments', payload.departmentId, companyId, 'department');
   await ensureBelongsToCompany('users', payload.managerId, companyId, 'reporting manager');
+  await ensureBelongsToCompany('shifts', payload.shiftId, companyId, 'shift');
+  await ensureBelongsToCompany('weekoff_policies', payload.weekoffPolicyId, companyId, 'week-off policy');
 
   const existing = await query('SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1', [
     payload.email,
@@ -89,8 +101,8 @@ async function createUser(companyId, payload) {
   const passwordHash = await bcrypt.hash(payload.password, 12);
 
   const inserted = await query(
-    `INSERT INTO users (company_id, role_id, department_id, manager_1_id, employee_code, name, email, password_hash, doj, is_screenshot_user)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9::date, CURRENT_DATE), COALESCE($10, FALSE))
+    `INSERT INTO users (company_id, role_id, department_id, manager_1_id, employee_code, name, email, password_hash, doj, is_screenshot_user, work_mode, is_mobile_attendance_enabled, shift_id, weekoff_policy_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9::date, CURRENT_DATE), COALESCE($10, FALSE), COALESCE($11, 'WFO'), COALESCE($12, TRUE), $13, $14)
      RETURNING id`,
     [
       companyId,
@@ -103,6 +115,10 @@ async function createUser(companyId, payload) {
       passwordHash,
       payload.doj || null,
       Boolean(payload.isScreenshotUser),
+      payload.workMode || 'WFO',
+      payload.isMobileAttendanceEnabled !== undefined ? Boolean(payload.isMobileAttendanceEnabled) : true,
+      payload.shiftId || null,
+      payload.weekoffPolicyId || null,
     ]
   );
 
@@ -151,6 +167,12 @@ async function updateUser(companyId, actorId, userId, payload) {
   if (payload.managerId !== undefined) {
     await ensureBelongsToCompany('users', payload.managerId, companyId, 'reporting manager');
   }
+  if (payload.shiftId !== undefined) {
+    await ensureBelongsToCompany('shifts', payload.shiftId, companyId, 'shift');
+  }
+  if (payload.weekoffPolicyId !== undefined) {
+    await ensureBelongsToCompany('weekoff_policies', payload.weekoffPolicyId, companyId, 'week-off policy');
+  }
 
   const isCurrentlyActiveAdmin =
     current.status === 'active' && current.role_name.toUpperCase() === ROLE_NAMES.SUPER_ADMIN;
@@ -185,6 +207,18 @@ async function updateUser(companyId, actorId, userId, payload) {
   if (payload.status !== undefined) pushField('status', payload.status);
   if (payload.isScreenshotUser !== undefined) {
     pushField('is_screenshot_user', Boolean(payload.isScreenshotUser));
+  }
+  if (payload.workMode !== undefined) {
+    pushField('work_mode', payload.workMode);
+  }
+  if (payload.isMobileAttendanceEnabled !== undefined) {
+    pushField('is_mobile_attendance_enabled', Boolean(payload.isMobileAttendanceEnabled));
+  }
+  if (payload.shiftId !== undefined) {
+    pushField('shift_id', payload.shiftId || null);
+  }
+  if (payload.weekoffPolicyId !== undefined) {
+    pushField('weekoff_policy_id', payload.weekoffPolicyId || null);
   }
 
   if (fields.length > 0) {

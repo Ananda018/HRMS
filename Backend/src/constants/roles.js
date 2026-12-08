@@ -105,6 +105,16 @@ const PERMISSION_CATALOG = [
       { key: 'manage_settings', label: 'Manage Screenshot Settings' },
     ],
   },
+  {
+    module: 'attendance',
+    label: 'Attendance',
+    actions: [
+      { key: 'view_own', label: 'View Own Attendance' },
+      { key: 'mark', label: 'Mark Punch In / Out' },
+      { key: 'view_team', label: 'View Team Attendance' },
+      { key: 'manage_settings', label: 'Manage Shift & Geofence' },
+    ],
+  },
 ];
 
 const DEFAULT_ROLES = [
@@ -122,6 +132,7 @@ const DEFAULT_ROLES = [
       tasks: ['view', 'create', 'assign_others', 'add_my_effort', 'approve', 'close'],
       leaves: ['apply', 'view_team', 'approve', 'manage_types', 'manage_balances'],
       screenshots: ['view_own', 'view_team', 'view_report', 'manage_settings'],
+      attendance: ['view_own', 'mark', 'view_team', 'manage_settings'],
     },
   },
   {
@@ -137,6 +148,7 @@ const DEFAULT_ROLES = [
       tasks: ['view', 'create', 'assign_others', 'add_my_effort', 'approve', 'close'],
       leaves: ['apply', 'view_team', 'approve'],
       screenshots: ['view_own', 'view_team', 'view_report'],
+      attendance: ['view_own', 'mark', 'view_team'],
     },
   },
   {
@@ -152,6 +164,7 @@ const DEFAULT_ROLES = [
       tasks: ['view', 'create', 'add_my_effort'],
       leaves: ['apply'],
       screenshots: ['view_own'],
+      attendance: ['view_own', 'mark'],
     },
   },
 ];

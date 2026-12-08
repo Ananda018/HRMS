@@ -8,6 +8,7 @@ import {
   fetchTeamData,
   updateEmployee,
 } from '../../../features/employees/employeesSlice';
+import { attendanceService } from '../../../services/attendanceService';
 
 const emptyForm = (defaultRoleId = '') => ({
   name: '',
@@ -20,6 +21,10 @@ const emptyForm = (defaultRoleId = '') => ({
   doj: new Date().toISOString().slice(0, 10),
   status: 'active',
   isScreenshotUser: false,
+  workMode: 'WFO',
+  isMobileAttendanceEnabled: true,
+  shiftId: '',
+  weekoffPolicyId: '',
 });
 
 export function Employees() {
@@ -31,10 +36,19 @@ export function Employees() {
   const [editingUser, setEditingUser] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [notice, setNotice] = useState('');
+  const [shifts, setShifts] = useState([]);
+  const [weekoffPolicies, setWeekoffPolicies] = useState([]);
   const [form, setForm] = useState(emptyForm());
 
   useEffect(() => {
     dispatch(fetchTeamData());
+    Promise.all([
+      attendanceService.listShifts().catch(() => ({ data: { shifts: [] } })),
+      attendanceService.listWeekoffPolicies().catch(() => ({ data: { policies: [] } })),
+    ]).then(([sRes, pRes]) => {
+      setShifts(sRes.data?.shifts || []);
+      setWeekoffPolicies(pRes.data?.policies || []);
+    });
   }, [dispatch]);
 
   const isSuperAdmin = currentUser?.roleName === 'SUPER ADMIN';
@@ -67,6 +81,10 @@ export function Employees() {
       doj: emp.doj ? String(emp.doj).slice(0, 10) : new Date().toISOString().slice(0, 10),
       status: emp.status || 'active',
       isScreenshotUser: Boolean(emp.isScreenshotUser),
+      workMode: emp.workMode || 'WFO',
+      isMobileAttendanceEnabled: emp.isMobileAttendanceEnabled !== false,
+      shiftId: emp.shiftId ? String(emp.shiftId) : '',
+      weekoffPolicyId: emp.weekoffPolicyId ? String(emp.weekoffPolicyId) : '',
     });
     setShowForm(true);
   };
@@ -90,6 +108,10 @@ export function Employees() {
       managerId: form.managerId ? Number(form.managerId) : null,
       doj: form.doj,
       isScreenshotUser: Boolean(form.isScreenshotUser),
+      workMode: form.workMode || 'WFO',
+      isMobileAttendanceEnabled: Boolean(form.isMobileAttendanceEnabled),
+      shiftId: form.shiftId ? Number(form.shiftId) : null,
+      weekoffPolicyId: form.weekoffPolicyId ? Number(form.weekoffPolicyId) : null,
     };
 
     if (editingUser) {
@@ -310,6 +332,81 @@ export function Employees() {
                   <span>Enable Screenshot Capture</span>
                 </label>
               </div>
+
+              <div className="form-group">
+                <label className="form-label">Work Mode</label>
+                <select
+                  className="form-select"
+                  value={form.workMode}
+                  onChange={(e) => setForm((p) => ({ ...p, workMode: e.target.value }))}
+                >
+                  <option value="WFO">WFO (Office / Geofenced)</option>
+                  <option value="WFH">WFH (Work From Home)</option>
+                  <option value="HYBRID">Hybrid</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Work Shift</label>
+                <select
+                  className="form-select"
+                  value={form.shiftId}
+                  onChange={(e) => setForm((p) => ({ ...p, shiftId: e.target.value }))}
+                >
+                  <option value="">Default Company Shift</option>
+                  {shifts.map((s) => (
+                    <option key={s.id} value={String(s.id)}>
+                      {s.shiftName} ({s.shiftInTime}–{s.shiftOutTime})
+                      {s.isDefault ? ' [Default]' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Week-off Policy</label>
+                <select
+                  className="form-select"
+                  value={form.weekoffPolicyId}
+                  onChange={(e) => setForm((p) => ({ ...p, weekoffPolicyId: e.target.value }))}
+                >
+                  <option value="">Default Company Week-off</option>
+                  {weekoffPolicies.map((wp) => (
+                    <option key={wp.id} value={String(wp.id)}>
+                      {wp.policyName}
+                      {wp.isDefault ? ' [Default]' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group" style={{ justifyContent: 'center' }}>
+                <label className="form-label">Mobile App Attendance</label>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '8px 10px',
+                    borderRadius: 8,
+                    border: '1px solid var(--border-input)',
+                    background: 'var(--bg-page)',
+                    cursor: 'pointer',
+                    fontSize: 13,
+                    fontWeight: 500,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.isMobileAttendanceEnabled)}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, isMobileAttendanceEnabled: e.target.checked }))
+                    }
+                    style={{ width: 16, height: 16 }}
+                  />
+                  <span>Allow Mobile Punch In/Out</span>
+                </label>
+              </div>
             </div>
 
             <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
@@ -340,6 +437,7 @@ export function Employees() {
                 <th>Department</th>
                 <th>Reporting Manager</th>
                 <th>Status</th>
+                <th>Work Mode</th>
                 <th>Screenshots</th>
                 {(canEdit || canDelete) && <th style={{ textAlign: 'right' }}>Actions</th>}
               </tr>
@@ -347,13 +445,13 @@ export function Employees() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={canEdit || canDelete ? 9 : 8} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
+                  <td colSpan={canEdit || canDelete ? 10 : 9} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
                     Loading employees...
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={canEdit || canDelete ? 9 : 8} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
+                  <td colSpan={canEdit || canDelete ? 10 : 9} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
                     No employees found.
                   </td>
                 </tr>
@@ -378,6 +476,26 @@ export function Employees() {
                         <span className={`badge ${emp.status === 'active' ? 'badge-success' : 'badge-neutral'}`}>
                           {emp.status}
                         </span>
+                      </td>
+                      <td>
+                        <span className="badge badge-neutral" style={{ marginRight: 4 }}>
+                          {emp.workMode || 'WFO'}
+                        </span>
+                        {emp.shiftName && (
+                          <span className="badge badge-primary" style={{ marginRight: 4, fontSize: 10 }}>
+                            {emp.shiftName}
+                          </span>
+                        )}
+                        {emp.weekoffPolicyName && (
+                          <span className="badge badge-neutral" style={{ marginRight: 4, fontSize: 10 }}>
+                            {emp.weekoffPolicyName}
+                          </span>
+                        )}
+                        {emp.isMobileAttendanceEnabled === false && (
+                          <span className="badge" style={{ background: '#fee2e2', color: '#b91c1c', fontSize: 10 }}>
+                            Mobile Off
+                          </span>
+                        )}
                       </td>
                       <td>
                         <span className={`badge ${emp.isScreenshotUser ? 'badge-primary' : 'badge-neutral'}`}>

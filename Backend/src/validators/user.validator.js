@@ -10,6 +10,10 @@ const createUserSchema = z.object({
   managerId: z.coerce.number().int().positive().nullable().optional(),
   doj: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format').optional(),
   isScreenshotUser: z.boolean().optional(),
+  workMode: z.enum(['WFO', 'WFH', 'HYBRID']).optional(),
+  isMobileAttendanceEnabled: z.boolean().optional(),
+  shiftId: z.coerce.number().int().positive().nullable().optional(),
+  weekoffPolicyId: z.coerce.number().int().positive().nullable().optional(),
 });
 
 const updateUserSchema = z.object({
@@ -34,6 +38,10 @@ const updateUserSchema = z.object({
   doj: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format').optional(),
   status: z.enum(['active', 'inactive']).optional(),
   isScreenshotUser: z.boolean().optional(),
+  workMode: z.enum(['WFO', 'WFH', 'HYBRID']).optional(),
+  isMobileAttendanceEnabled: z.boolean().optional(),
+  shiftId: z.coerce.number().int().positive().nullable().optional(),
+  weekoffPolicyId: z.coerce.number().int().positive().nullable().optional(),
 });
 
 module.exports = {

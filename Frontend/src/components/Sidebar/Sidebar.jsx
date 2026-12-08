@@ -12,6 +12,7 @@ import {
   CheckSquare,
   CalendarCheck,
   Camera,
+  Clock,
   UserCircle,
   ChevronDown,
   ArrowRight,
@@ -26,6 +27,7 @@ const ICONS = {
   CheckSquare,
   CalendarCheck,
   Camera,
+  Clock,
   UserCircle,
 };
 

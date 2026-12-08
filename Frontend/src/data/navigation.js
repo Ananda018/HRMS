@@ -58,6 +58,16 @@ export const NAV_GROUPS = [
     ],
   },
   {
+    id: 'attendance-management',
+    label: 'Attendance',
+    icon: 'Clock',
+    children: [
+      { label: 'My Attendance', path: '/attendance/my', permission: ['attendance', 'view_own'] },
+      { label: 'Attendance Report', path: '/attendance/report', permission: ['attendance', 'view_team'] },
+      { label: 'Attendance Settings', path: '/attendance/settings', permission: ['attendance', 'manage_settings'] },
+    ],
+  },
+  {
     id: 'screenshots',
     label: 'Screenshot Monitoring',
     icon: 'Camera',
