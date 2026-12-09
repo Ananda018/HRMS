@@ -1,0 +1,623 @@
+/* Dashboard EfforTrak-matched widgets */
+
+.ds-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.ds-top-row.single {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 960px) {
+  .ds-top-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Upcoming Holidays Card (hol-card from EfforTrak dashboard.php) */
+.hol-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #eef0f6;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hol-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.hol-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hol-icon-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #ea580c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hol-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #012970;
+}
+
+.hol-view-link {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4154f1;
+}
+
+.hol-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hol-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+}
+
+.hol-day-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1.05;
+}
+
+.hol-day-num {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.hol-day-mon {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.hol-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a2347;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hol-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.hol-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 8px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* My Assigned Shifts Card (shift-strip-card from EfforTrak dashboard.php) */
+.shift-strip-card {
+  background: #ffffff;
+  border: 1px solid #e4e9f2;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.shift-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.shift-strip-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shift-strip-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #eef2ff;
+  color: #4154f1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shift-strip-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shift-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #dce2ee;
+  background: #ffffff;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.shift-nav-btn:hover:not(:disabled) {
+  background: #eef2ff;
+  border-color: #4154f1;
+  color: #4154f1;
+}
+
+.shift-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.shift-week-range {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 5px 11px;
+}
+
+.shift-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+}
+
+@media (max-width: 960px) {
+  .shift-days-grid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+}
+
+.shift-day-tile {
+  border-radius: 11px;
+  border: 1px solid #e4e9f2;
+  background: #f8fafc;
+  padding: 10px 10px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.shift-day-tile.today {
+  background: #eef2ff;
+  border-color: #818cf8;
+  box-shadow: 0 3px 12px rgba(65, 84, 241, 0.14);
+}
+
+.shift-day-tile.week_off {
+  background: #f1f5f9;
+  border-style: dashed;
+}
+
+.shift-day-tile.half_week_off {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.shift-day-tile.holiday {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.shift-day-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.shift-day-date {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.shift-day-pill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.shift-day-pill.today {
+  background: #4154f1;
+  color: #ffffff;
+}
+
+.shift-day-pill.scheduled {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.shift-day-pill.week_off {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.shift-day-pill.half_week_off {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.shift-day-pill.holiday {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.shift-day-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shift-day-time {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* 2-Column Insights Row: 7-Day Attendance Trend + Off Today */
+.ds-insights-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ds-insights-row.single {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 960px) {
+  .ds-insights-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-insight-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-insight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ds-avg-pill {
+  text-align: right;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+}
+
+.ds-avg-pill-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #059669;
+}
+
+.ds-avg-pill-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: #047857;
+  line-height: 1.1;
+}
+
+/* Off Today list */
+.off-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.off-badge-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+.off-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 215px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.off-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+}
+
+.off-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 12px;
+  color: #64748b;
+  gap: 6px;
+}
+
+/* Activity Insight Card */
+.ai-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.ai-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ai-metric-box {
+  background: #f8fafc;
+  border: 1px solid #eef0f6;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.ai-metric-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ai-metric-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 2px;
+}
+
+.ai-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 820px) {
+  .ai-apps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ai-app-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+}
+
+.ai-app-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-app-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #4154f1;
+  background: #eef2ff;
+  padding: 2px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+/* Task Board Snapshot (tm-columns from EfforTrak dashboard.php) */
+.ds-tm-card {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e4e9f2;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  margin-bottom: 16px;
+}
+
+.ds-tm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid #eef0f6;
+  flex-wrap: wrap;
+}
+
+.ds-tm-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .ds-tm-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-tm-col {
+  border-right: 1px solid #e9ecef;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-tm-col:last-child {
+  border-right: none;
+}
+
+.ds-tm-col-head {
+  padding: 10px 14px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ds-tm-col-head.yesterday {
+  background: linear-gradient(135deg, #6b8fa3 0%, #799cb0 100%);
+}
+
+.ds-tm-col-head.today {
+  background: linear-gradient(135deg, #4154f1 0%, #5b6ef5 100%);
+}
+
+.ds-tm-col-head.upcoming {
+  background: linear-gradient(135deg, #5a7d8c 0%, #6e96a5 100%);
+}
+
+.ds-tm-col-body {
+  padding: 10px;
+  background: #f4f7fb;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-tm-task {
+  background: #ffffff;
+  border: 1px solid #e4e9f0;
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+
+/* Modal backdrop for Present / Late / Absent breakdown */
+.ds-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ds-modal {
+  width: min(520px, 100%);
+  max-height: min(620px, calc(100vh - 32px));
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ds-modal-head {
+  padding: 15px 18px;
+  border-bottom: 1px solid #eef0f6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ds-modal-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
